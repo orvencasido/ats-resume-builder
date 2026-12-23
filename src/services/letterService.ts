@@ -1,6 +1,25 @@
 import { supabase } from '../lib/supabase';
 import type { AuthUser } from './authService';
 
+export function letterErrorMessage(error: unknown): string {
+  const code = String((error as { code?: unknown } | null)?.code ?? '');
+  switch (code) {
+    case 'PGRST205':
+    case '42P01':
+      return 'The database cannot find the cover_letters table. Ask the site owner to run supabase/cover_letters.sql.';
+    case 'PGRST204':
+    case '42703':
+      return 'The cover_letters columns do not match the app. Ask the site owner to check the database schema.';
+    case '42501':
+      return 'Database access denied. Ask the site owner to check cover letter permissions.';
+    case 'PGRST301':
+    case 'PGRST303':
+      return 'Your session expired. Keep this tab open and sign in again in a new tab, then retry.';
+    default:
+      return code ? `Database error (${code}). Please retry.` : 'Check your connection and try again.';
+  }
+}
+
 export interface Letter {
   id: string;
   updatedAt: string;
