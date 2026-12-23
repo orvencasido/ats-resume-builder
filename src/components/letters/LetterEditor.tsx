@@ -1,7 +1,7 @@
 import { CardSkeleton } from '../ui/Skeleton';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeft, CircleHelp, Copy, Download, Mail, Save, Trash2 } from 'lucide-react';
-import { Letter, saveLetter } from '../../services/letterService';
+import { Letter, letterErrorMessage, saveLetter } from '../../services/letterService';
 import type { AuthUser } from '../../services/authService';
 import { PdfPreview, RenderedLetter } from '../preview/ResumePreview';
 import { Modal } from '../ui/Modal';
@@ -11,10 +11,11 @@ const field = 'mt-1.5 w-full rounded-xl border border-slate-300 bg-surface px-3 
 const action = 'inline-flex items-center justify-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold disabled:opacity-50';
 const primary = action + ' bg-indigo-600 text-white hover:bg-indigo-500';
 
-export function LetterList({ pending, letters, error, onEdit, onDelete, onDuplicate }: {
+export function LetterList({ pending, letters, error, onRetry, onEdit, onDelete, onDuplicate }: {
   pending: string | null;
   letters: Letter[];
-  error: boolean;
+  error: string;
+  onRetry: () => void;
   onEdit: (letter: Letter) => void;
   onDelete: (id: string) => void;
   onDuplicate: (letter: Letter) => void;
@@ -24,7 +25,10 @@ export function LetterList({ pending, letters, error, onEdit, onDelete, onDuplic
       <h3 className="mb-4 flex items-center gap-2 text-lg font-bold">
         <Mail size={20} className="text-indigo-600" /> Your Cover Letters ({letters.length})
       </h3>
-      {error && <p role="alert" className="text-sm text-red-700">Could not load cover letters. Refresh to retry.</p>}
+      {error && <p role="alert" className="text-sm text-red-700">
+        Could not load cover letters. {error}{' '}
+        <button className="busy-mask underline" aria-busy={pending === 'reload-letters'} onClick={onRetry}>Retry</button>
+      </p>}
       {!letters.length && !error && (
         <p className="rounded-3xl border-2 border-dashed border-slate-300 bg-surface p-8 text-center text-sm text-slate-500">
           Choose Create Cover Letter to start with a plain template.
@@ -70,6 +74,7 @@ export function LetterEditor({ initial, user, onSaved, onBack }: {
   const [failedSource, setFailedSource] = useState<RenderedLetter['source']>();
   const [copying, setCopying] = useState(false);
   const [writing, setWriting] = useState(false);
+  const [saveError, setSaveError] = useState('');
   const saving = writing || leaving;
   const ready = rendered?.source === source;
   const rendering = !ready && failedSource !== source;
@@ -90,10 +95,12 @@ export function LetterEditor({ initial, user, onSaved, onBack }: {
       try {
         const result = await saveLetter(user, { ...initial, content });
         saved.current = content;
+        setSaveError('');
         onSaved(result);
         if (latest.current === content) setStatus('Saved');
         return true;
-      } catch {
+      } catch (error) {
+        setSaveError(letterErrorMessage(error));
         setStatus('Save failed');
         return false;
       } finally {
@@ -156,9 +163,9 @@ Use three short paragraphs and a warm, professional tone. Keep it under 250 word
         )) : <button disabled aria-busy={rendering} className={primary + ' busy-mask'}>JPEG</button>}
         <button className={action + ' bg-slate-700 lg:hidden'} onClick={() => setPreview(!preview)}>{preview ? 'Editor' : 'Preview'}</button>
       </header>
-      {status === 'Save failed' && (
+      {saveError && (
         <div role="alert" className="bg-red-50 p-3 text-center text-sm text-red-800">
-          Could not save. Retry with Save or download a copy.{' '}
+          Could not save. {saveError} Keep this tab open and press Save to retry.{' '}
           <button className="underline" onClick={() => { if (confirm('Leave without saving changes?')) onBack(); }}>Leave without saving</button>
         </div>
       )}

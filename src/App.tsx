@@ -36,7 +36,7 @@ import {
 
 import { CardSkeleton, DashboardSkeleton } from './components/ui/Skeleton';
 
-import { Letter, listLetters, newLetter, deleteLetter, saveLetter } from './services/letterService';
+import { Letter, letterErrorMessage, listLetters, newLetter, deleteLetter, saveLetter } from './services/letterService';
 import { LetterEditor, LetterList } from './components/letters/LetterEditor';
 
 type FormTabKey = SectionKey | 'personalInfo' | 'introduction';
@@ -48,7 +48,7 @@ function AppContent() {
   const [isCheckingAuth, setIsCheckingAuth] = useState(true);
   const [letters, setLetters] = useState<Letter[]>([]);
   const [letter, setLetter] = useState<Letter | null>(null);
-  const [letterError, setLetterError] = useState(false);
+  const [letterError, setLetterError] = useState('');
   const rememberLetter = (saved: Letter) =>
     setLetters(list => [saved, ...list.filter(item => item.id !== saved.id)]);
 
@@ -139,7 +139,7 @@ function AppContent() {
         if (cancelled) return;
         setResumes(resumeResult.status === 'fulfilled' ? resumeResult.value : []);
         setLetters(letterResult.status === 'fulfilled' ? letterResult.value : []);
-        setLetterError(letterResult.status === 'rejected');
+        setLetterError(letterResult.status === 'rejected' ? letterErrorMessage(letterResult.reason) : '');
         setLoadingLibrary(false);
       });
     return () => { cancelled = true; };
@@ -385,6 +385,14 @@ function AppContent() {
               </div>
             )}
             <LetterList pending={pending} letters={letters} error={letterError} onEdit={setLetter}
+              onRetry={() => runAction('reload-letters', async () => {
+                try {
+                  setLetters(await listLetters(user));
+                  setLetterError('');
+                } catch (error) {
+                  setLetterError(letterErrorMessage(error));
+                }
+              })}
               onDelete={id => runAction(id, async () => {
                 if (!confirm('Delete this cover letter?')) return;
                 try {
