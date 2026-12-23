@@ -1,8 +1,94 @@
 @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
 @import "tailwindcss";
+@source "../index.html";
+
+.skeleton,
+.busy-mask[aria-busy="true"]::after {
+  display: block;
+  border-radius: 8px;
+  background: linear-gradient(105deg, #dde5d2 30%, #eff3e8 48%, #dde5d2 66%);
+  background-size: 240% 100%;
+}
+
+.busy-mask[aria-busy="true"] {
+  position: relative;
+  pointer-events: none;
+  opacity: 1;
+}
+.busy-mask[aria-busy="true"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+button.busy-mask[aria-busy="true"]::after {
+  background-image: linear-gradient(105deg, #738865 30%, #a7ba94 48%, #738865 66%);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .skeleton,
+  .busy-mask[aria-busy="true"]::after {
+    animation: matcha-sweep 1.9s ease-in-out infinite;
+  }
+}
+@keyframes matcha-sweep {
+  from { background-position: 100% 0; }
+  to { background-position: 0 0; }
+}
+
+/* Orbeez palette. Map the existing Tailwind scales to warm surfaces and greens. */
+@theme {
+  --color-cream: #f8f5ec;
+  --color-surface: #fffdf8;
+  --color-matcha: #526747;
+  --color-matcha-dark: #405736;
+  --color-ink: #30382d;
+
+  --color-slate-50: #fafbf5;
+  --color-slate-100: var(--color-cream);
+  --color-slate-200: #e9e4d6;
+  --color-slate-300: #dcdacb;
+  --color-slate-400: #848879;
+  --color-slate-500: #696f61;
+  --color-slate-600: #616757;
+  --color-slate-700: #465b39;
+  --color-slate-800: var(--color-matcha-dark);
+  --color-slate-900: var(--color-ink);
+
+  --color-indigo-50: #f0f3e9;
+  --color-indigo-100: #e4ebd9;
+  --color-indigo-200: #d9dfc6;
+  --color-indigo-400: #879b72;
+  --color-indigo-500: #657658;
+  --color-indigo-600: var(--color-matcha);
+  --color-indigo-700: var(--color-matcha-dark);
+  --color-indigo-900: #26331e;
+
+  --color-emerald-50: #eef2e5;
+  --color-emerald-100: #e4ebd9;
+  --color-emerald-200: #d2e2bd;
+  --color-emerald-300: #dce7cd;
+  --color-emerald-400: #a7ba94;
+  --color-emerald-500: #657658;
+  --color-emerald-600: var(--color-matcha);
+  --color-emerald-700: #465b39;
+  --color-emerald-800: var(--color-matcha-dark);
+  --color-emerald-900: #26331e;
+  --color-blue-300: #dce7cd;
+  --color-blue-400: #a7ba94;
+}
+
+@utility welcome-background {
+  background:
+    radial-gradient(ellipse at 5% 5%, #d2e2bd, transparent 58%),
+    radial-gradient(ellipse at 100% 100%, #dce7cd, transparent 55%),
+    var(--color-cream);
+}
 
 @layer base {
   body {
+    background: var(--color-cream);
+    color: var(--color-ink);
+    accent-color: var(--color-matcha);
     font-family: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   }
 

@@ -60,7 +60,7 @@ export const EducationForm: React.FC<Props> = ({ items, onChange }) => {
       {items.map((item, index) => (
         <div
           key={item.id || index}
-          className="bg-white border border-slate-200 rounded-xl p-4 shadow-2xs space-y-3"
+          className="bg-surface border border-slate-200 rounded-xl p-4 shadow-2xs space-y-3"
         >
           <div className="flex items-center justify-between border-b border-slate-100 pb-2">
             <span className="font-semibold text-slate-800 text-sm">
@@ -115,7 +115,7 @@ export const EducationForm: React.FC<Props> = ({ items, onChange }) => {
                 value={item.program}
                 onChange={(e) => handleUpdateItem(index, 'program', e.target.value)}
                 placeholder="e.g. Bachelor of Science in Computer Engineering"
-                className="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-300 rounded-lg focus:bg-white focus:ring-2 focus:ring-slate-900 focus:border-slate-900 transition-colors"
+                className="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-300 rounded-lg focus:bg-surface focus:ring-2 focus:ring-matcha focus:border-matcha transition-colors"
               />
             </div>
 
@@ -128,7 +128,7 @@ export const EducationForm: React.FC<Props> = ({ items, onChange }) => {
                 value={item.year}
                 onChange={(e) => handleUpdateItem(index, 'year', e.target.value)}
                 placeholder="e.g. September 2017 - July 2021"
-                className="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-300 rounded-lg focus:bg-white focus:ring-2 focus:ring-slate-900 focus:border-slate-900 transition-colors"
+                className="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-300 rounded-lg focus:bg-surface focus:ring-2 focus:ring-matcha focus:border-matcha transition-colors"
               />
             </div>
 
@@ -141,7 +141,7 @@ export const EducationForm: React.FC<Props> = ({ items, onChange }) => {
                 value={item.school}
                 onChange={(e) => handleUpdateItem(index, 'school', e.target.value)}
                 placeholder="e.g. Southern Luzon State University"
-                className="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-300 rounded-lg focus:bg-white focus:ring-2 focus:ring-slate-900 focus:border-slate-900 transition-colors"
+                className="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-300 rounded-lg focus:bg-surface focus:ring-2 focus:ring-matcha focus:border-matcha transition-colors"
               />
             </div>
           </div>

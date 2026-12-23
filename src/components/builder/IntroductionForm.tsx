@@ -39,7 +39,7 @@ export const IntroductionForm: React.FC<Props> = ({ value, onChange }) => {
           value={value}
           onChange={(e) => onChange(e.target.value)}
           placeholder="Results-driven Software Engineer with 5+ years of experience in cloud infrastructure, microservices, and modern web application development..."
-          className="w-full p-3 text-sm bg-white border border-slate-300 rounded-lg focus:ring-2 focus:ring-slate-900 focus:border-slate-900 transition-colors leading-relaxed"
+          className="w-full p-3 text-sm bg-surface border border-slate-300 rounded-lg focus:ring-2 focus:ring-matcha focus:border-matcha transition-colors leading-relaxed"
         />
       </div>
     </div>

@@ -44,7 +44,7 @@ export const Modal: React.FC<ModalProps> = ({
   return (
     <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-xs flex items-center justify-center px-4 py-6 sm:py-10">
       <div
-        className={`w-full ${widthClasses} max-h-[calc(100vh-3rem)] sm:max-h-[calc(100vh-5rem)] bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden transform transition-all`}
+        className={`w-full ${widthClasses} max-h-[calc(100vh-3rem)] sm:max-h-[calc(100vh-5rem)] bg-surface rounded-2xl shadow-2xl border border-slate-200 overflow-hidden transform transition-all`}
         role="dialog"
         aria-modal="true"
       >

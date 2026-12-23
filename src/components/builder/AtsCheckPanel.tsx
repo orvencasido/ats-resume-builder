@@ -23,7 +23,7 @@ export const AtsCheckPanel: React.FC<Props> = ({ isOpen, onClose, data }) => {
     <Modal isOpen={isOpen} onClose={onClose} title="ATS Readiness Audit" maxWidth="lg">
       <div className="space-y-5">
         {/* Status Score Banner */}
-        <div className="bg-slate-900 text-white rounded-2xl p-5 flex items-center justify-between shadow-sm">
+        <div className="bg-matcha text-white rounded-2xl p-5 flex items-center justify-between shadow-sm">
           <div className="space-y-1">
             <div className="flex items-center space-x-2">
               <Sparkles className="w-5 h-5 text-amber-400" />
@@ -94,7 +94,7 @@ export const AtsCheckPanel: React.FC<Props> = ({ isOpen, onClose, data }) => {
           <button
             type="button"
             onClick={onClose}
-            className="w-full py-2.5 bg-slate-900 text-white text-sm font-semibold rounded-xl hover:bg-slate-800 transition-colors"
+            className="w-full py-2.5 bg-matcha text-white text-sm font-semibold rounded-xl hover:bg-slate-800 transition-colors"
           >
             Got It
           </button>

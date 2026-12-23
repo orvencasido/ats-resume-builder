@@ -4,6 +4,14 @@
 erDiagram
   AUTH_USERS ||--|| PROFILES : owns
   AUTH_USERS ||--o{ RESUMES : owns
+  AUTH_USERS ||--o{ COVER_LETTERS : owns
+
+  COVER_LETTERS {
+    uuid id PK
+    uuid user_id FK
+    jsonb content
+    timestamptz updated_at
+  }
 
   AUTH_USERS {
     uuid id PK

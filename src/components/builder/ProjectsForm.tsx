@@ -77,7 +77,7 @@ export const ProjectsForm: React.FC<Props> = ({ items, onChange }) => {
       {items.map((item, index) => (
         <div
           key={item.id || index}
-          className="bg-white border border-slate-200 rounded-xl p-4 sm:p-5 shadow-2xs space-y-4"
+          className="bg-surface border border-slate-200 rounded-xl p-4 sm:p-5 shadow-2xs space-y-4"
         >
           <div className="flex items-center justify-between border-b border-slate-100 pb-3">
             <span className="font-semibold text-slate-800 text-sm">
@@ -131,7 +131,7 @@ export const ProjectsForm: React.FC<Props> = ({ items, onChange }) => {
               value={item.projectTitle}
               onChange={(e) => handleUpdateItem(index, 'projectTitle', e.target.value)}
               placeholder="e.g. Real-Time Telemetry Dashboard"
-              className="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-300 rounded-lg focus:bg-white focus:ring-2 focus:ring-slate-900 focus:border-slate-900 transition-colors"
+              className="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-300 rounded-lg focus:bg-surface focus:ring-2 focus:ring-matcha focus:border-matcha transition-colors"
             />
           </div>
 
@@ -159,7 +159,7 @@ export const ProjectsForm: React.FC<Props> = ({ items, onChange }) => {
                     value={desc}
                     onChange={(e) => handleUpdateDescription(index, dIdx, e.target.value)}
                     placeholder="Describe what was built, key technologies used, or quantitative outcomes..."
-                    className="flex-1 p-2 text-sm bg-slate-50 border border-slate-300 rounded-lg focus:bg-white focus:ring-2 focus:ring-slate-900 focus:border-slate-900 transition-colors leading-relaxed"
+                    className="flex-1 p-2 text-sm bg-slate-50 border border-slate-300 rounded-lg focus:bg-surface focus:ring-2 focus:ring-matcha focus:border-matcha transition-colors leading-relaxed"
                   />
                   {item.descriptions.length > 1 && (
                     <button

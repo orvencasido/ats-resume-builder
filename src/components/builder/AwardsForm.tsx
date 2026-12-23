@@ -59,7 +59,7 @@ export const AwardsForm: React.FC<Props> = ({ items, onChange }) => {
       {items.map((item, index) => (
         <div
           key={item.id || index}
-          className="bg-white border border-slate-200 rounded-xl p-4 shadow-2xs space-y-3"
+          className="bg-surface border border-slate-200 rounded-xl p-4 shadow-2xs space-y-3"
         >
           <div className="flex items-center justify-between border-b border-slate-100 pb-2">
             <span className="font-semibold text-slate-800 text-sm">
@@ -114,7 +114,7 @@ export const AwardsForm: React.FC<Props> = ({ items, onChange }) => {
                 value={item.giver}
                 onChange={(e) => handleUpdateItem(index, 'giver', e.target.value)}
                 placeholder="e.g. Google or IEEE"
-                className="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-300 rounded-lg focus:bg-white focus:ring-2 focus:ring-slate-900 focus:border-slate-900 transition-colors"
+                className="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-300 rounded-lg focus:bg-surface focus:ring-2 focus:ring-matcha focus:border-matcha transition-colors"
               />
             </div>
 
@@ -127,7 +127,7 @@ export const AwardsForm: React.FC<Props> = ({ items, onChange }) => {
                 value={item.title}
                 onChange={(e) => handleUpdateItem(index, 'title', e.target.value)}
                 placeholder="e.g. Employee of the Year or Best Innovation Award"
-                className="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-300 rounded-lg focus:bg-white focus:ring-2 focus:ring-slate-900 focus:border-slate-900 transition-colors"
+                className="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-300 rounded-lg focus:bg-surface focus:ring-2 focus:ring-matcha focus:border-matcha transition-colors"
               />
             </div>
           </div>
