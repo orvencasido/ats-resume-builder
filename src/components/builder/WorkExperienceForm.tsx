@@ -79,7 +79,7 @@ export const WorkExperienceForm: React.FC<Props> = ({ items, onChange }) => {
       {items.map((item, index) => (
         <div
           key={item.id || index}
-          className="bg-white border border-slate-200 rounded-xl p-4 sm:p-5 shadow-2xs space-y-4"
+          className="bg-surface border border-slate-200 rounded-xl p-4 sm:p-5 shadow-2xs space-y-4"
         >
           {/* Header & Controls */}
           <div className="flex items-center justify-between border-b border-slate-100 pb-3">
@@ -139,7 +139,7 @@ export const WorkExperienceForm: React.FC<Props> = ({ items, onChange }) => {
                 value={item.jobTitle}
                 onChange={(e) => handleUpdateItem(index, 'jobTitle', e.target.value)}
                 placeholder="e.g. Senior DevOps Engineer"
-                className="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-300 rounded-lg focus:bg-white focus:ring-2 focus:ring-slate-900 focus:border-slate-900 transition-colors"
+                className="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-300 rounded-lg focus:bg-surface focus:ring-2 focus:ring-matcha focus:border-matcha transition-colors"
               />
             </div>
 
@@ -152,7 +152,7 @@ export const WorkExperienceForm: React.FC<Props> = ({ items, onChange }) => {
                 value={item.duration}
                 onChange={(e) => handleUpdateItem(index, 'duration', e.target.value)}
                 placeholder="e.g. January 2024 - Present"
-                className="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-300 rounded-lg focus:bg-white focus:ring-2 focus:ring-slate-900 focus:border-slate-900 transition-colors"
+                className="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-300 rounded-lg focus:bg-surface focus:ring-2 focus:ring-matcha focus:border-matcha transition-colors"
               />
             </div>
 
@@ -165,7 +165,7 @@ export const WorkExperienceForm: React.FC<Props> = ({ items, onChange }) => {
                 value={item.company}
                 onChange={(e) => handleUpdateItem(index, 'company', e.target.value)}
                 placeholder="e.g. TechSolutions Inc."
-                className="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-300 rounded-lg focus:bg-white focus:ring-2 focus:ring-slate-900 focus:border-slate-900 transition-colors"
+                className="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-300 rounded-lg focus:bg-surface focus:ring-2 focus:ring-matcha focus:border-matcha transition-colors"
               />
             </div>
           </div>
@@ -194,7 +194,7 @@ export const WorkExperienceForm: React.FC<Props> = ({ items, onChange }) => {
                     value={desc}
                     onChange={(e) => handleUpdateDescription(index, dIdx, e.target.value)}
                     placeholder="Describe a key achievement, action verb + result (e.g. Reduced deployment times by 50%...)"
-                    className="flex-1 p-2 text-sm bg-slate-50 border border-slate-300 rounded-lg focus:bg-white focus:ring-2 focus:ring-slate-900 focus:border-slate-900 transition-colors leading-relaxed"
+                    className="flex-1 p-2 text-sm bg-slate-50 border border-slate-300 rounded-lg focus:bg-surface focus:ring-2 focus:ring-matcha focus:border-matcha transition-colors leading-relaxed"
                   />
                   {item.descriptions.length > 1 && (
                     <button

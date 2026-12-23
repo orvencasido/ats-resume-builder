@@ -32,8 +32,12 @@ import {
   ArrowRight,
   Plus,
   Layers,
-  Loader2,
 } from 'lucide-react';
+
+import { CardSkeleton, DashboardSkeleton } from './components/ui/Skeleton';
+
+import { Letter, listLetters, newLetter, deleteLetter, saveLetter } from './services/letterService';
+import { LetterEditor, LetterList } from './components/letters/LetterEditor';
 
 type FormTabKey = SectionKey | 'personalInfo' | 'introduction';
 
@@ -42,6 +46,26 @@ function AppContent() {
 
   const [user, setUser] = useState<AuthUser | null>(null);
   const [isCheckingAuth, setIsCheckingAuth] = useState(true);
+  const [letters, setLetters] = useState<Letter[]>([]);
+  const [letter, setLetter] = useState<Letter | null>(null);
+  const [letterError, setLetterError] = useState(false);
+  const rememberLetter = (saved: Letter) =>
+    setLetters(list => [saved, ...list.filter(item => item.id !== saved.id)]);
+
+  const [pending, setPending] = useState<string | null>(null);
+  const [loadingLibrary, setLoadingLibrary] = useState(false);
+
+  async function runAction(key: string, action: () => Promise<void>) {
+    setPending(key);
+    try {
+      await action();
+    } catch {
+      showToast('Action failed', 'Please try again.', 'error');
+    } finally {
+      setPending(null);
+    }
+  }
+
   const [resumes, setResumes] = useState<ResumeData[]>([]);
   const [activeResumeId, setActiveResumeId] = useState<string | null>(null);
   const [activeResume, setActiveResume] = useState<ResumeData | null>(null);
@@ -93,22 +117,33 @@ function AppContent() {
 
   // Initialize user session & load resumes
   useEffect(() => {
-    async function initSession() {
-      setIsCheckingAuth(true);
-      const currentUser = await authService.getCurrentUser();
-      setUser(currentUser);
-      if (currentUser) {
-        await loadResumes(currentUser.id);
+    let cancelled = false;
+    authService.getCurrentUser().then(current => {
+      if (!cancelled) {
+        setLoadingLibrary(Boolean(current));
+        setUser(current);
       }
-      setIsCheckingAuth(false);
-    }
-    initSession();
+    }).catch(() => {
+      if (!cancelled) showToast('Could not restore session', 'Please sign in again.', 'error');
+    }).finally(() => {
+      if (!cancelled) setIsCheckingAuth(false);
+    });
+    return () => { cancelled = true; };
   }, []);
 
-  const loadResumes = async (userId: string) => {
-    const list = await resumeService.getResumes(userId);
-    setResumes(list);
-  };
+  useEffect(() => {
+    if (!user) return;
+    let cancelled = false;
+    Promise.allSettled([resumeService.getResumes(user.id), listLetters(user)])
+      .then(([resumeResult, letterResult]) => {
+        if (cancelled) return;
+        setResumes(resumeResult.status === 'fulfilled' ? resumeResult.value : []);
+        setLetters(letterResult.status === 'fulfilled' ? letterResult.value : []);
+        setLetterError(letterResult.status === 'rejected');
+        setLoadingLibrary(false);
+      });
+    return () => { cancelled = true; };
+  }, [user]);
 
   const getResumeSnapshot = (resume: ResumeData) => {
     const { updatedAt, ...content } = resume;
@@ -137,7 +172,9 @@ function AppContent() {
 
     const savingSnapshot = getResumeSnapshot(resumeToSave);
     setSaveStatus('saving');
-    const res = await resumeService.saveResume(resumeToSave);
+    const res = await resumeService.saveResume(resumeToSave).catch(() => ({
+      success: false, resume: undefined, error: 'Unable to save your resume.',
+    }));
 
     if (res.success && res.resume) {
       lastSavedSnapshotRef.current = getResumeSnapshot(res.resume);
@@ -166,7 +203,7 @@ function AppContent() {
 
   const handleAuthSuccess = async (loggedInUser: AuthUser) => {
     setUser(loggedInUser);
-    await loadResumes(loggedInUser.id);
+    setLoadingLibrary(true);
     showToast(
       loggedInUser.isGuest ? 'Guest Mode' : 'Welcome!',
       loggedInUser.isGuest ? 'Progress is kept only until refresh.' : `Signed in as ${loggedInUser.fullName || loggedInUser.email}`,
@@ -245,7 +282,7 @@ function AppContent() {
   const handleDeleteResume = async (id: string) => {
     if (!user) return;
     if (confirm('Are you sure you want to delete this resume?')) {
-      await resumeService.deleteResume(id, user.id);
+      if (!await resumeService.deleteResume(id, user.id)) throw new Error('Delete failed');
       const remaining = resumes.filter((r) => r.id !== id);
       setResumes(remaining);
       if (activeResumeId === id) {
@@ -289,13 +326,8 @@ function AppContent() {
     editorScrollRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  if (isCheckingAuth) {
-    return (
-      <div className="min-h-screen bg-slate-900 flex flex-col items-center justify-center text-white p-4">
-        <Loader2 className="w-8 h-8 text-indigo-500 animate-spin mb-3" />
-        <p className="text-sm font-semibold text-slate-300">Loading ATS Resume Builder...</p>
-      </div>
-    );
+  if (isCheckingAuth || loadingLibrary || pending === 'logout') {
+    return <DashboardSkeleton />;
   }
 
   if (!user) {
@@ -304,13 +336,16 @@ function AppContent() {
 
   return (
     <div className="min-h-screen bg-slate-100 text-slate-900 font-sans flex flex-col">
-      {/* DASHBOARD VIEW */}
-      {!activeResume ? (
-        <div className="flex-1 flex flex-col">
+      {letter ? (
+        <LetterEditor initial={letter} user={user} onSaved={rememberLetter} onBack={() => setLetter(null)} />
+      ) : !activeResume ? (
+        <div inert={Boolean(pending)} className="flex-1 flex flex-col">
           <DashboardHeader
             user={user}
-            onLogout={handleLogout}
-            onCreateNew={handleCreateNewResume}
+            onLogout={() => runAction('logout', handleLogout)}
+            creating={pending === 'create'}
+            onCreateNew={() => runAction('create', handleCreateNewResume)}
+            onCreateLetter={() => setLetter(newLetter(user, letters.length + 1))}
             onOpenCoffee={() => setIsCoffeeOpen(true)}
           />
 
@@ -323,13 +358,14 @@ function AppContent() {
             </div>
 
             {resumes.length === 0 ? (
-              <div className="bg-white border-2 border-dashed border-slate-300 rounded-3xl p-12 text-center max-w-lg mx-auto my-8">
+              <div className="bg-surface border-2 border-dashed border-slate-300 rounded-3xl p-12 text-center max-w-lg mx-auto my-8">
                 <FileText className="w-12 h-12 text-slate-400 mx-auto mb-3" />
                 <h4 className="font-bold text-slate-800 text-base mb-1">No Resumes Found</h4>
                 <button
                   type="button"
-                  onClick={handleCreateNewResume}
-                  className="mt-5 px-4 py-2 bg-indigo-600 text-white text-xs font-semibold rounded-xl hover:bg-indigo-500 transition-colors inline-flex items-center space-x-1.5"
+                  aria-busy={pending === 'create'}
+                  onClick={() => runAction('create', handleCreateNewResume)}
+                  className="busy-mask mt-5 px-4 py-2 bg-indigo-600 text-white text-xs font-semibold rounded-xl hover:bg-indigo-500 transition-colors inline-flex items-center space-x-1.5"
                 >
                   <Plus className="w-4 h-4" />
                   <span>Create First Resume</span>
@@ -337,17 +373,38 @@ function AppContent() {
               </div>
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-                {resumes.map((item) => (
+                {resumes.map((item) => pending === item.id ? <CardSkeleton key={item.id} /> : (
                   <ResumeCard
                     key={item.id}
                     resume={item}
-                    onEdit={handleSelectResume}
-                    onDuplicate={handleDuplicateResume}
-                    onDelete={handleDeleteResume}
+                    onEdit={id => runAction(id, () => handleSelectResume(id))}
+                    onDuplicate={id => runAction(id, () => handleDuplicateResume(id))}
+                    onDelete={id => runAction(id, () => handleDeleteResume(id))}
                   />
                 ))}
               </div>
             )}
+            <LetterList pending={pending} letters={letters} error={letterError} onEdit={setLetter}
+              onDelete={id => runAction(id, async () => {
+                if (!confirm('Delete this cover letter?')) return;
+                try {
+                  await deleteLetter(user, id);
+                  setLetters(list => list.filter(item => item.id !== id));
+                } catch {
+                  showToast('Delete failed', 'Your letter was kept.', 'error');
+                }
+              })}
+              onDuplicate={original => runAction(original.id, async () => {
+                try {
+                  rememberLetter(await saveLetter(user, {
+                    ...original, id: crypto.randomUUID(),
+                    content: { ...original.content, title: original.content.title + ' (Copy)' },
+                  }));
+                } catch {
+                  showToast('Could not duplicate letter', 'Please try again.', 'error');
+                }
+              })}
+            />
           </main>
         </div>
       ) : (
@@ -376,7 +433,7 @@ function AppContent() {
           <div className="flex-1 flex overflow-hidden">
             {/* LEFT SIDE: FORM EDITOR */}
             <div
-              className={`w-full lg:w-1/2 flex flex-col border-r border-slate-200 bg-white ${
+              className={`w-full lg:w-1/2 flex flex-col border-r border-slate-200 bg-surface ${
                 activeMobileTab === 'preview' ? 'hidden lg:flex' : 'flex'
               }`}
             >
@@ -400,7 +457,7 @@ function AppContent() {
                       onClick={() => setActiveFormTab(tab.id)}
                       className={`px-3 py-2 rounded-xl text-xs font-semibold whitespace-nowrap flex items-center space-x-1.5 transition-all ${
                         isActive
-                          ? 'bg-slate-900 text-white shadow-xs'
+                          ? 'bg-matcha text-white shadow-xs'
                           : isHidden
                           ? 'text-slate-400 hover:text-slate-600 line-through'
                           : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/60'
@@ -541,7 +598,7 @@ function AppContent() {
                       <button
                         type="button"
                         onClick={handleNextSection}
-                        className="inline-flex items-center space-x-2 rounded-xl bg-slate-900 px-4 py-2.5 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-slate-800"
+                        className="inline-flex items-center space-x-2 rounded-xl bg-matcha px-4 py-2.5 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-slate-800"
                       >
                         <span>Next: {nextFormTab.label}</span>
                         <ArrowRight className="h-4 w-4" />

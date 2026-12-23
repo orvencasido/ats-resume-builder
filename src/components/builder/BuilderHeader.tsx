@@ -10,7 +10,6 @@ import {
   Coffee,
   Download,
   Edit3,
-  Loader2,
   Save,
   Sliders,
 } from 'lucide-react';
@@ -88,11 +87,7 @@ export const BuilderHeader: React.FC<Props> = ({
     }
   };
 
-  const saveLabel = isGuest
-    ? 'Login to save resume'
-    : saveStatus === 'saving'
-    ? 'Saving...'
-    : 'Save';
+  const saveLabel = isGuest ? 'Login to save resume' : 'Save';
 
   const statusLabel = isGuest
     ? '(login to save resume)'
@@ -105,7 +100,7 @@ export const BuilderHeader: React.FC<Props> = ({
     : 'Unsaved changes';
 
   const statusClass = isGuest
-    ? 'text-slate-400'
+    ? 'text-emerald-300'
     : saveStatus === 'saved'
     ? 'text-emerald-300'
     : saveStatus === 'saving'
@@ -117,7 +112,7 @@ export const BuilderHeader: React.FC<Props> = ({
   const StatusIcon = saveStatus === 'error' ? AlertCircle : saveStatus === 'saved' ? CheckCircle2 : null;
 
   return (
-    <header className="bg-slate-900 text-white border-b border-slate-800 sticky top-0 z-40 shadow-md">
+    <header className="bg-ink text-white border-b border-slate-800 sticky top-0 z-40 shadow-md">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3">
         <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
           {/* Left: Back & Title & Save Indicator */}
@@ -158,7 +153,7 @@ export const BuilderHeader: React.FC<Props> = ({
                     <span className="font-semibold text-base sm:text-lg text-white group-hover:text-slate-200 truncate">
                       {data.title}
                     </span>
-                    <Edit3 className="w-3.5 h-3.5 text-slate-400 opacity-0 group-hover:opacity-100 transition-opacity shrink-0" />
+                    <Edit3 className="w-3.5 h-3.5 text-emerald-300 opacity-0 group-hover:opacity-100 transition-opacity shrink-0" />
                   </button>
                 )}
               </div>
@@ -169,7 +164,7 @@ export const BuilderHeader: React.FC<Props> = ({
                   <span className="text-[11px] font-medium">{completionPercentage}% Completed</span>
                   <div className="w-16 h-1.5 bg-slate-800 rounded-full overflow-hidden">
                     <div
-                      className="h-full bg-emerald-500 transition-all duration-300"
+                      className="h-full bg-emerald-400 transition-all duration-300"
                       style={{ width: `${completionPercentage}%` }}
                     />
                   </div>
@@ -189,18 +184,15 @@ export const BuilderHeader: React.FC<Props> = ({
               <button
                 type="button"
                 onClick={onSave}
+                aria-busy={saveStatus === 'saving'}
                 disabled={isGuest || saveStatus === 'saving' || saveStatus === 'saved'}
-                className="px-3 py-1.5 rounded-md bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold transition-colors inline-flex items-center space-x-1.5 disabled:bg-slate-700 disabled:text-slate-400 disabled:opacity-100"
+                className="busy-mask px-3 py-1.5 rounded-md bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold transition-colors inline-flex items-center space-x-1.5 disabled:bg-slate-700 disabled:text-emerald-300 disabled:opacity-100"
                 title={isGuest ? 'Sign in to save resumes to Supabase' : 'Save resume progress'}
               >
-                {saveStatus === 'saving' && !isGuest ? (
-                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                ) : (
-                  <Save className="w-3.5 h-3.5" />
-                )}
+                <Save className="w-3.5 h-3.5" />
                 <span>{saveLabel}</span>
               </button>
-              <span className={`inline-flex items-center whitespace-nowrap text-[11px] font-semibold ${statusClass}`}>
+              <span aria-busy={saveStatus === 'saving'} className={`busy-mask rounded inline-flex items-center whitespace-nowrap text-[11px] font-semibold ${statusClass}`}>
                 {StatusIcon && <StatusIcon className="mr-1 h-3.5 w-3.5" />}
                 {statusLabel}
               </span>
@@ -228,19 +220,11 @@ export const BuilderHeader: React.FC<Props> = ({
             <button
               onClick={handleDownloadPdf}
               disabled={isGeneratingPdf}
-              className="px-4 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs rounded-lg transition-all shadow-sm inline-flex items-center space-x-1.5 disabled:opacity-50"
+              aria-busy={isGeneratingPdf}
+              className="busy-mask px-4 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs rounded-lg transition-all shadow-sm inline-flex items-center space-x-1.5 disabled:opacity-50"
             >
-              {isGeneratingPdf ? (
-                <>
-                  <Loader2 className="w-4 h-4 animate-spin" />
-                  <span>Generating PDF...</span>
-                </>
-              ) : (
-                <>
-                  <Download className="w-4 h-4" />
-                  <span>Download PDF</span>
-                </>
-              )}
+              <Download className="w-4 h-4" />
+              <span>Download PDF</span>
             </button>
           </div>
         </div>
@@ -252,8 +236,8 @@ export const BuilderHeader: React.FC<Props> = ({
               onClick={() => onMobileTabChange('editor')}
               className={`py-1.5 text-xs font-medium rounded-md text-center transition-colors ${
                 activeMobileTab === 'editor'
-                  ? 'bg-slate-900 text-white shadow-xs'
-                  : 'text-slate-400 hover:text-white'
+                  ? 'bg-matcha text-white shadow-xs'
+                  : 'text-emerald-300 hover:text-white'
               }`}
             >
               Resume Editor
@@ -262,8 +246,8 @@ export const BuilderHeader: React.FC<Props> = ({
               onClick={() => onMobileTabChange('preview')}
               className={`py-1.5 text-xs font-medium rounded-md text-center transition-colors ${
                 activeMobileTab === 'preview'
-                  ? 'bg-slate-900 text-white shadow-xs'
-                  : 'text-slate-400 hover:text-white'
+                  ? 'bg-matcha text-white shadow-xs'
+                  : 'text-emerald-300 hover:text-white'
               }`}
             >
               Live PDF Preview

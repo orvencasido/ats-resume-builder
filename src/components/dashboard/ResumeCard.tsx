@@ -27,12 +27,12 @@ export const ResumeCard: React.FC<Props> = ({ resume, onEdit, onDuplicate, onDel
   });
 
   return (
-    <div className="bg-white border border-slate-200 hover:border-slate-300 rounded-2xl p-5 shadow-xs hover:shadow-md transition-all duration-200 flex flex-col justify-between group">
+    <div className="bg-surface border border-slate-200 hover:border-slate-300 rounded-2xl p-5 shadow-xs hover:shadow-md transition-all duration-200 flex flex-col justify-between group">
       <div>
         {/* Top Header Row */}
         <div className="flex items-start justify-between gap-3 mb-3">
           <div className="flex items-center space-x-3 min-w-0">
-            <div className="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0 border border-indigo-100 group-hover:bg-indigo-600 group-hover:text-white transition-colors">
+            <div className="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0 border border-indigo-100 group-hover:bg-matcha-dark group-hover:text-white transition-colors">
               <FileText className="w-5 h-5" />
             </div>
             <div className="min-w-0">
@@ -88,7 +88,7 @@ export const ResumeCard: React.FC<Props> = ({ resume, onEdit, onDuplicate, onDel
         <button
           type="button"
           onClick={() => onEdit(resume.id)}
-          className="w-full py-2.5 px-4 bg-slate-900 hover:bg-indigo-600 text-white font-semibold text-xs rounded-xl transition-all shadow-xs flex items-center justify-center space-x-2"
+          className="w-full py-2.5 px-4 bg-matcha hover:bg-matcha-dark text-white font-semibold text-xs rounded-xl transition-all shadow-xs flex items-center justify-center space-x-2"
         >
           <Edit3 className="w-4 h-4" />
           <span>Open Resume Editor</span>

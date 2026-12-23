@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { ResumeData } from '../../types';
 import { pdf } from '@react-pdf/renderer';
 import { ResumePdfDocument } from '../pdf/ResumePdfDocument';
-import { Loader2 } from 'lucide-react';
+import { PreviewSkeleton } from '../ui/Skeleton';
 import * as pdfjsLib from 'pdfjs-dist/build/pdf.mjs';
 import pdfWorkerUrl from 'pdfjs-dist/build/pdf.worker.mjs?url';
 
@@ -20,7 +20,23 @@ interface PreviewPage {
   src: string;
 }
 
-export const ResumePreview: React.FC<Props> = ({ data, className = '' }) => {
+export const ResumePreview: React.FC<Props> = ({ data, className }) => {
+  const document = React.useMemo(() => <ResumePdfDocument data={data} />, [data]);
+  return <PdfPreview source={document} className={className} />;
+};
+
+export interface RenderedLetter {
+  source: React.ReactElement;
+  blob: Blob;
+  images: string[];
+}
+
+export function PdfPreview({ source, className = '', onRendered, onError }: {
+  onError?: (source: React.ReactElement) => void;
+  source: Parameters<typeof pdf>[0];
+  className?: string;
+  onRendered?: (result: RenderedLetter) => void;
+}) {
   const [pages, setPages] = useState<PreviewPage[]>([]);
   const [isRendering, setIsRendering] = useState(true);
   const [renderError, setRenderError] = useState<string | null>(null);
@@ -34,7 +50,7 @@ export const ResumePreview: React.FC<Props> = ({ data, className = '' }) => {
 
     const timer = window.setTimeout(async () => {
       try {
-        const blob = await pdf(<ResumePdfDocument data={data} />).toBlob();
+        const blob = await pdf(source).toBlob();
         const buffer = await blob.arrayBuffer();
         const documentTask = pdfjsLib.getDocument({ data: buffer });
         const pdfDocument = await documentTask.promise;
@@ -67,7 +83,7 @@ export const ResumePreview: React.FC<Props> = ({ data, className = '' }) => {
             pageNumber,
             width: viewport.width,
             height: viewport.height,
-            src: canvas.toDataURL('image/png'),
+            src: onRendered ? canvas.toDataURL('image/jpeg', 0.96) : canvas.toDataURL('image/png'),
           });
 
           page.cleanup();
@@ -77,10 +93,12 @@ export const ResumePreview: React.FC<Props> = ({ data, className = '' }) => {
 
         if (renderIdRef.current === renderId) {
           setPages(nextPages);
+          onRendered?.({ source, blob, images: nextPages.map(page => page.src) });
           setIsRendering(false);
         }
       } catch (error: any) {
         if (renderIdRef.current === renderId) {
+          onError?.(source);
           setRenderError(error?.message || 'Unable to render PDF preview.');
           setIsRendering(false);
         }
@@ -89,24 +107,19 @@ export const ResumePreview: React.FC<Props> = ({ data, className = '' }) => {
 
     return () => {
       window.clearTimeout(timer);
+      renderIdRef.current++;
     };
-  }, [data]);
+  }, [source, onRendered, onError]);
 
   return (
     <div className={`relative flex h-full w-full flex-col overflow-hidden bg-slate-200 ${className}`}>
       {isRendering && pages.length > 0 && (
-        <div className="absolute right-4 top-4 z-10 inline-flex items-center rounded-full border border-slate-300 bg-white/95 px-3 py-1.5 text-xs font-semibold text-slate-700 shadow-sm">
-          <Loader2 className="mr-2 h-3.5 w-3.5 animate-spin text-indigo-600" />
-          Updating preview
-        </div>
+        <div role="status" aria-label="Updating preview" className="skeleton absolute inset-x-0 top-0 z-10 h-1.5" />
       )}
 
       <div className="flex-1 overflow-auto px-4 py-6 sm:px-6 lg:px-8">
         {pages.length === 0 && isRendering ? (
-          <div className="flex min-h-full flex-col items-center justify-center p-12 text-slate-600">
-            <Loader2 className="mb-2 h-6 w-6 animate-spin text-indigo-600" />
-            <span className="text-sm font-semibold">Rendering PDF Preview...</span>
-          </div>
+          <PreviewSkeleton />
         ) : renderError ? (
           <div className="mx-auto flex min-h-full max-w-md flex-col items-center justify-center text-center text-slate-700">
             <p className="text-sm font-semibold">Preview could not be rendered.</p>
@@ -124,7 +137,7 @@ export const ResumePreview: React.FC<Props> = ({ data, className = '' }) => {
                   src={page.src}
                   width={page.width / 2}
                   height={page.height / 2}
-                  alt={`Resume preview page ${page.pageNumber}`}
+                  alt={`Document preview page ${page.pageNumber}`}
                   className="block h-auto w-full bg-white shadow-xl ring-1 ring-slate-300"
                   draggable={false}
                 />

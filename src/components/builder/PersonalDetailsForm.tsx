@@ -53,6 +53,8 @@ export const PersonalDetailsForm: React.FC<Props> = ({
   profileImage,
   onProfileImageChange,
 }) => {
+  const [processing, setProcessing] = useState(false);
+  const imageRequest = React.useRef(0);
   const [imageError, setImageError] = useState<string | null>(null);
 
   const handleChange = (field: keyof PersonalInfo, value: string) => {
@@ -64,6 +66,8 @@ export const PersonalDetailsForm: React.FC<Props> = ({
 
   const updateProfileImage = async (updates: Partial<ProfileImage>) => {
     if (!profileImage || !onProfileImageChange) return;
+    const request = ++imageRequest.current;
+    setProcessing(true);
     const next = {
       ...profileImage,
       ...updates,
@@ -75,13 +79,16 @@ export const PersonalDetailsForm: React.FC<Props> = ({
         next.positionX,
         next.positionY
       );
+      if (request !== imageRequest.current) return;
       onProfileImageChange({
         ...next,
         croppedDataUrl,
       });
       setImageError(null);
     } catch (error: any) {
-      setImageError(error?.message || 'Unable to crop selected image.');
+      if (request === imageRequest.current) setImageError(error?.message || 'Unable to crop selected image.');
+    } finally {
+      if (request === imageRequest.current) setProcessing(false);
     }
   };
 
@@ -92,7 +99,14 @@ export const PersonalDetailsForm: React.FC<Props> = ({
       return;
     }
 
+    const request = ++imageRequest.current;
+    setProcessing(true);
     const reader = new FileReader();
+    reader.onerror = () => {
+      if (request !== imageRequest.current) return;
+      setImageError('Unable to read selected image.');
+      setProcessing(false);
+    };
     reader.onload = async () => {
       const originalDataUrl = String(reader.result || '');
       try {
@@ -109,13 +123,16 @@ export const PersonalDetailsForm: React.FC<Props> = ({
           next.positionX,
           next.positionY
         );
+        if (request !== imageRequest.current) return;
         onProfileImageChange({
           ...next,
           croppedDataUrl,
         });
         setImageError(null);
       } catch (error: any) {
-        setImageError(error?.message || 'Unable to prepare selected image.');
+        if (request === imageRequest.current) setImageError(error?.message || 'Unable to prepare selected image.');
+      } finally {
+        if (request === imageRequest.current) setProcessing(false);
       }
     };
     reader.readAsDataURL(file);
@@ -136,7 +153,7 @@ export const PersonalDetailsForm: React.FC<Props> = ({
               value={data.fullName || ''}
               onChange={(e) => handleChange('fullName', e.target.value)}
               placeholder="e.g. ORVEN CASIDO"
-              className="w-full pl-9 pr-3 py-2 text-sm bg-white border border-slate-300 rounded-lg focus:ring-2 focus:ring-slate-900 focus:border-slate-900 transition-colors"
+              className="w-full pl-9 pr-3 py-2 text-sm bg-surface border border-slate-300 rounded-lg focus:ring-2 focus:ring-matcha focus:border-matcha transition-colors"
               required
             />
           </div>
@@ -154,7 +171,7 @@ export const PersonalDetailsForm: React.FC<Props> = ({
               value={data.jobTitle || ''}
               onChange={(e) => handleChange('jobTitle', e.target.value)}
               placeholder="e.g. Full Stack Developer"
-              className="w-full pl-9 pr-3 py-2 text-sm bg-white border border-slate-300 rounded-lg focus:ring-2 focus:ring-slate-900 focus:border-slate-900 transition-colors"
+              className="w-full pl-9 pr-3 py-2 text-sm bg-surface border border-slate-300 rounded-lg focus:ring-2 focus:ring-matcha focus:border-matcha transition-colors"
             />
           </div>
         </div>
@@ -171,7 +188,7 @@ export const PersonalDetailsForm: React.FC<Props> = ({
               value={data.email || ''}
               onChange={(e) => handleChange('email', e.target.value)}
               placeholder="e.g. orvencasidop@gmail.com"
-              className="w-full pl-9 pr-3 py-2 text-sm bg-white border border-slate-300 rounded-lg focus:ring-2 focus:ring-slate-900 focus:border-slate-900 transition-colors"
+              className="w-full pl-9 pr-3 py-2 text-sm bg-surface border border-slate-300 rounded-lg focus:ring-2 focus:ring-matcha focus:border-matcha transition-colors"
               required
             />
           </div>
@@ -189,7 +206,7 @@ export const PersonalDetailsForm: React.FC<Props> = ({
               value={data.phone || ''}
               onChange={(e) => handleChange('phone', e.target.value)}
               placeholder="e.g. +63 912 345 6789"
-              className="w-full pl-9 pr-3 py-2 text-sm bg-white border border-slate-300 rounded-lg focus:ring-2 focus:ring-slate-900 focus:border-slate-900 transition-colors"
+              className="w-full pl-9 pr-3 py-2 text-sm bg-surface border border-slate-300 rounded-lg focus:ring-2 focus:ring-matcha focus:border-matcha transition-colors"
             />
           </div>
         </div>
@@ -206,7 +223,7 @@ export const PersonalDetailsForm: React.FC<Props> = ({
               value={data.website || ''}
               onChange={(e) => handleChange('website', e.target.value)}
               placeholder="e.g. linkedin.com/in/orvencasido"
-              className="w-full pl-9 pr-3 py-2 text-sm bg-white border border-slate-300 rounded-lg focus:ring-2 focus:ring-slate-900 focus:border-slate-900 transition-colors"
+              className="w-full pl-9 pr-3 py-2 text-sm bg-surface border border-slate-300 rounded-lg focus:ring-2 focus:ring-matcha focus:border-matcha transition-colors"
             />
           </div>
         </div>
@@ -232,7 +249,8 @@ export const PersonalDetailsForm: React.FC<Props> = ({
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-[120px_1fr]">
           <div>
             <div
-              className="h-[120px] w-[120px] overflow-hidden border border-slate-300 bg-white shadow-sm"
+              aria-busy={processing}
+              className="busy-mask h-[120px] w-[120px] overflow-hidden border border-slate-300 bg-surface shadow-sm"
               style={{
                 backgroundImage: profileImage?.croppedDataUrl
                   ? `url(${profileImage.croppedDataUrl})`
@@ -250,7 +268,7 @@ export const PersonalDetailsForm: React.FC<Props> = ({
           </div>
 
           <div className="min-w-0 space-y-3">
-            <label className="inline-flex cursor-pointer items-center rounded-lg bg-slate-900 px-3 py-2 text-xs font-semibold text-white transition-colors hover:bg-slate-800">
+            <label className="inline-flex cursor-pointer items-center rounded-lg bg-matcha px-3 py-2 text-xs font-semibold text-white transition-colors hover:bg-slate-800">
               <ImagePlus className="mr-1.5 h-4 w-4" />
               Choose 1x1 Image
               <input

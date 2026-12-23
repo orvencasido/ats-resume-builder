@@ -166,8 +166,8 @@ export const SectionOrderModal: React.FC<Props> = ({
               onClick={() => onUpdateLayout('classic')}
               className={`rounded-xl border p-3 text-left transition-all ${
                 layout === 'classic'
-                  ? 'border-slate-900 bg-slate-900 text-white shadow-xs'
-                  : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                  ? 'border-matcha bg-matcha text-white shadow-xs'
+                  : 'border-slate-200 bg-surface text-slate-700 hover:bg-slate-50'
               }`}
             >
               <div className="text-sm font-semibold">Classic ATS</div>
@@ -179,8 +179,8 @@ export const SectionOrderModal: React.FC<Props> = ({
               onClick={() => onUpdateLayout('photo')}
               className={`rounded-xl border p-3 text-left transition-all ${
                 layout === 'photo'
-                  ? 'border-slate-900 bg-slate-900 text-white shadow-xs'
-                  : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                  ? 'border-matcha bg-matcha text-white shadow-xs'
+                  : 'border-slate-200 bg-surface text-slate-700 hover:bg-slate-50'
               }`}
             >
               <div className="text-sm font-semibold">Photo Header</div>
@@ -200,8 +200,8 @@ export const SectionOrderModal: React.FC<Props> = ({
               onClick={() => onUpdatePageSize('A4')}
               className={`p-3 rounded-xl border text-left flex items-center justify-between transition-all ${
                 pageSize === 'A4'
-                  ? 'border-slate-900 bg-slate-900 text-white shadow-xs'
-                  : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                  ? 'border-matcha bg-matcha text-white shadow-xs'
+                  : 'border-slate-200 bg-surface text-slate-700 hover:bg-slate-50'
               }`}
             >
               <div>
@@ -216,8 +216,8 @@ export const SectionOrderModal: React.FC<Props> = ({
               onClick={() => onUpdatePageSize('LETTER')}
               className={`p-3 rounded-xl border text-left flex items-center justify-between transition-all ${
                 pageSize === 'LETTER'
-                  ? 'border-slate-900 bg-slate-900 text-white shadow-xs'
-                  : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                  ? 'border-matcha bg-matcha text-white shadow-xs'
+                  : 'border-slate-200 bg-surface text-slate-700 hover:bg-slate-50'
               }`}
             >
               <div>
@@ -266,7 +266,7 @@ export const SectionOrderModal: React.FC<Props> = ({
                   className={`py-2 px-3 rounded-xl border text-center transition-all ${
                     isSelected
                       ? 'border-indigo-600 bg-indigo-50 text-indigo-900 font-bold shadow-xs'
-                      : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-100/70 font-medium'
+                      : 'border-slate-200 bg-surface text-slate-700 hover:bg-slate-100/70 font-medium'
                   }`}
                 >
                   <div className="text-xs">{preset.name}</div>
@@ -279,7 +279,7 @@ export const SectionOrderModal: React.FC<Props> = ({
           {/* Individual Margin Adjusters Grid */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
             {/* Top Margin */}
-            <div className="bg-white p-3 rounded-xl border border-slate-200 shadow-2xs space-y-2">
+            <div className="bg-surface p-3 rounded-xl border border-slate-200 shadow-2xs space-y-2">
               <div className="flex items-center justify-between text-xs">
                 <span className="font-semibold text-slate-800 flex items-center space-x-1">
                   <MoveVertical className="w-3.5 h-3.5 text-indigo-600" />
@@ -319,7 +319,7 @@ export const SectionOrderModal: React.FC<Props> = ({
             </div>
 
             {/* Bottom Margin */}
-            <div className="bg-white p-3 rounded-xl border border-slate-200 shadow-2xs space-y-2">
+            <div className="bg-surface p-3 rounded-xl border border-slate-200 shadow-2xs space-y-2">
               <div className="flex items-center justify-between text-xs">
                 <span className="font-semibold text-slate-800 flex items-center space-x-1">
                   <MoveVertical className="w-3.5 h-3.5 text-indigo-600" />
@@ -359,7 +359,7 @@ export const SectionOrderModal: React.FC<Props> = ({
             </div>
 
             {/* Left Margin */}
-            <div className="bg-white p-3 rounded-xl border border-slate-200 shadow-2xs space-y-2">
+            <div className="bg-surface p-3 rounded-xl border border-slate-200 shadow-2xs space-y-2">
               <div className="flex items-center justify-between text-xs">
                 <span className="font-semibold text-slate-800 flex items-center space-x-1">
                   <MoveHorizontal className="w-3.5 h-3.5 text-indigo-600" />
@@ -399,7 +399,7 @@ export const SectionOrderModal: React.FC<Props> = ({
             </div>
 
             {/* Right Margin */}
-            <div className="bg-white p-3 rounded-xl border border-slate-200 shadow-2xs space-y-2">
+            <div className="bg-surface p-3 rounded-xl border border-slate-200 shadow-2xs space-y-2">
               <div className="flex items-center justify-between text-xs">
                 <span className="font-semibold text-slate-800 flex items-center space-x-1">
                   <MoveHorizontal className="w-3.5 h-3.5 text-indigo-600" />
@@ -463,7 +463,7 @@ export const SectionOrderModal: React.FC<Props> = ({
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             {/* Font Size Control */}
-            <div className="bg-white p-3 rounded-xl border border-slate-200 shadow-2xs space-y-2">
+            <div className="bg-surface p-3 rounded-xl border border-slate-200 shadow-2xs space-y-2">
               <div className="flex items-center justify-between text-xs">
                 <span className="font-semibold text-slate-800 flex items-center space-x-1">
                   <Type className="w-3.5 h-3.5 text-indigo-600" />
@@ -486,7 +486,7 @@ export const SectionOrderModal: React.FC<Props> = ({
                       className={`py-1 px-1.5 rounded-lg border text-center transition-all ${
                         isSelected
                           ? 'border-indigo-600 bg-indigo-50 text-indigo-900 font-bold'
-                          : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                          : 'border-slate-200 bg-surface text-slate-700 hover:bg-slate-50'
                       }`}
                     >
                       <div className="text-[10px] font-medium">{p.name}</div>
@@ -526,7 +526,7 @@ export const SectionOrderModal: React.FC<Props> = ({
             </div>
 
             {/* Line Height Control */}
-            <div className="bg-white p-3 rounded-xl border border-slate-200 shadow-2xs space-y-2">
+            <div className="bg-surface p-3 rounded-xl border border-slate-200 shadow-2xs space-y-2">
               <div className="flex items-center justify-between text-xs">
                 <span className="font-semibold text-slate-800 flex items-center space-x-1">
                   <AlignJustify className="w-3.5 h-3.5 text-indigo-600" />
@@ -549,7 +549,7 @@ export const SectionOrderModal: React.FC<Props> = ({
                       className={`py-1 px-1.5 rounded-lg border text-center transition-all ${
                         isSelected
                           ? 'border-indigo-600 bg-indigo-50 text-indigo-900 font-bold'
-                          : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                          : 'border-slate-200 bg-surface text-slate-700 hover:bg-slate-50'
                       }`}
                     >
                       <div className="text-[10px] font-medium">{p.name}</div>
@@ -639,7 +639,7 @@ export const SectionOrderModal: React.FC<Props> = ({
                     key={preset.label}
                     type="button"
                     onClick={() => handleApplyGlobalSpacing(preset.pt)}
-                    className="px-2.5 py-1 text-[11px] font-semibold bg-white border border-slate-200 hover:border-indigo-400 hover:text-indigo-600 rounded-lg shadow-2xs transition-colors"
+                    className="px-2.5 py-1 text-[11px] font-semibold bg-surface border border-slate-200 hover:border-indigo-400 hover:text-indigo-600 rounded-lg shadow-2xs transition-colors"
                   >
                     {preset.label} ({preset.pt}pt)
                   </button>
@@ -669,7 +669,7 @@ export const SectionOrderModal: React.FC<Props> = ({
                       if (!isNaN(val)) handleApplyGlobalSpacing(val);
                     }
                   }}
-                  className="w-16 px-2 py-1 text-xs font-mono font-bold text-center bg-white border border-slate-300 rounded-lg focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500"
+                  className="w-16 px-2 py-1 text-xs font-mono font-bold text-center bg-surface border border-slate-300 rounded-lg focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500"
                 />
                 <span className="text-slate-500 text-xs">pt</span>
               </div>
@@ -687,7 +687,7 @@ export const SectionOrderModal: React.FC<Props> = ({
                   className={`p-3 rounded-xl border transition-all ${
                     isHidden
                       ? 'bg-slate-50 border-slate-200 text-slate-400 opacity-60'
-                      : 'bg-white border-slate-200 text-slate-800 shadow-2xs'
+                      : 'bg-surface border-slate-200 text-slate-800 shadow-2xs'
                   }`}
                 >
                   <div className="flex items-center justify-between">
@@ -760,7 +760,7 @@ export const SectionOrderModal: React.FC<Props> = ({
                               const val = Number(e.target.value);
                               handleSectionSpacingChange(key, val);
                             }}
-                            className="w-14 pl-2 pr-1 py-0.5 text-center font-mono text-[11px] font-bold text-indigo-700 bg-indigo-50 border border-indigo-200 rounded focus:bg-white focus:outline-hidden focus:ring-1 focus:ring-indigo-500"
+                            className="w-14 pl-2 pr-1 py-0.5 text-center font-mono text-[11px] font-bold text-indigo-700 bg-indigo-50 border border-indigo-200 rounded focus:bg-surface focus:outline-hidden focus:ring-1 focus:ring-indigo-500"
                           />
                           <span className="ml-1 text-[10px] text-slate-400 font-medium">pt</span>
                         </div>
